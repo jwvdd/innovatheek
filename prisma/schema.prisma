@@ -1,0 +1,123 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AssetCategorie {
+  METHODIEK
+  CASE_STUDY
+  TOOL
+  FRAMEWORK
+  TREND
+  TEMPLATE
+}
+
+enum AssetIndustrie {
+  TECH
+  ZORG
+  FINANCIEN
+  RETAIL
+  PRODUCTIE
+  OVERHEID
+  ONDERWIJS
+  OVERIG
+}
+
+enum InnovatieFase {
+  IDEATIE
+  VALIDATIE
+  OPSCHALING
+  TRANSFORMATIE
+}
+
+enum AssetFormaat {
+  ARTIKEL
+  PDF
+  VIDEO
+  TEMPLATE
+  TOOL
+}
+
+model Organisatie {
+  id        String   @id @default(cuid())
+  clerkOrgId String  @unique
+  naam      String
+  assets    Asset[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Asset {
+  id            String         @id @default(cuid())
+  titel         String
+  beschrijving  String
+  inhoud        String?
+  categorie     AssetCategorie
+  industrie     AssetIndustrie
+  fase          InnovatieFase
+  formaat       AssetFormaat
+  tags          String[]
+  bronUrl       String?
+  afbeeldingUrl String?
+  aantalWeergaven Int          @default(0)
+  gemiddeldeScore Float        @default(0)
+  aantalBeoordelingen Int      @default(0)
+  uitgelicht    Boolean        @default(false)
+  organisatieId String
+  organisatie   Organisatie    @relation(fields: [organisatieId], references: [id])
+  beoordelingen Beoordeling[]
+  bladwijzers   Bladwijzer[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([organisatieId])
+  @@index([categorie])
+  @@index([industrie])
+  @@index([fase])
+}
+
+model Beoordeling {
+  id        String   @id @default(cuid())
+  score     Int
+  clerkUserId String
+  assetId   String
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([clerkUserId, assetId])
+  @@index([assetId])
+}
+
+model Bladwijzer {
+  id          String     @id @default(cuid())
+  clerkUserId String
+  assetId     String
+  asset       Asset      @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  collectieId String?
+  collectie   Collectie? @relation(fields: [collectieId], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
+
+  @@unique([clerkUserId, assetId])
+  @@index([clerkUserId])
+  @@index([assetId])
+}
+
+model Collectie {
+  id          String      @id @default(cuid())
+  naam        String
+  beschrijving String?
+  clerkUserId String
+  deelSlug    String      @unique @default(cuid())
+  bladwijzers Bladwijzer[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([clerkUserId])
+}

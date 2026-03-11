@@ -1,6 +1,7 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { UserButton } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 
 export default async function DashboardPagina() {
   const { orgId } = await auth();
@@ -32,11 +33,14 @@ export default async function DashboardPagina() {
           <p className="mt-2 text-zinc-500">
             Je bent ingelogd in jouw organisatiebibliotheek.
           </p>
-          {orgId && (
-            <p className="mt-1 text-sm text-zinc-400">
-              Workspace ID: {orgId}
-            </p>
-          )}
+          <div className="mt-6 flex gap-3">
+            <Link
+              href="/zoeken"
+              className="inline-flex items-center rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700"
+            >
+              Zoeken in bibliotheek
+            </Link>
+          </div>
         </div>
       </main>
     </div>

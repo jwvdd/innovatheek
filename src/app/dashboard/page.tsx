@@ -83,6 +83,9 @@ export default async function DashboardPagina() {
             <Link href="/zoeken" className="text-sm text-zinc-500 hover:text-zinc-900 transition">
               Zoeken
             </Link>
+            <Link href="/collecties" className="text-sm text-zinc-500 hover:text-zinc-900 transition">
+              Collecties
+            </Link>
             <div className="flex items-center gap-3">
               <span className="text-sm text-zinc-500">
                 {user.firstName} {user.lastName}

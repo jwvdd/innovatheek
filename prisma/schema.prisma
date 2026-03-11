@@ -96,14 +96,28 @@ model Beoordeling {
 }
 
 model Bladwijzer {
-  id          String   @id @default(cuid())
+  id          String     @id @default(cuid())
   clerkUserId String
   assetId     String
-  asset       Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  asset       Asset      @relation(fields: [assetId], references: [id], onDelete: Cascade)
   collectieId String?
-  createdAt   DateTime @default(now())
+  collectie   Collectie? @relation(fields: [collectieId], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
 
   @@unique([clerkUserId, assetId])
   @@index([clerkUserId])
   @@index([assetId])
+}
+
+model Collectie {
+  id          String      @id @default(cuid())
+  naam        String
+  beschrijving String?
+  clerkUserId String
+  deelSlug    String      @unique @default(cuid())
+  bladwijzers Bladwijzer[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([clerkUserId])
 }

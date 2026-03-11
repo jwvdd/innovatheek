@@ -72,6 +72,8 @@ model Asset {
   uitgelicht    Boolean        @default(false)
   organisatieId String
   organisatie   Organisatie    @relation(fields: [organisatieId], references: [id])
+  beoordelingen Beoordeling[]
+  bladwijzers   Bladwijzer[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
@@ -79,4 +81,29 @@ model Asset {
   @@index([categorie])
   @@index([industrie])
   @@index([fase])
+}
+
+model Beoordeling {
+  id        String   @id @default(cuid())
+  score     Int
+  clerkUserId String
+  assetId   String
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([clerkUserId, assetId])
+  @@index([assetId])
+}
+
+model Bladwijzer {
+  id          String   @id @default(cuid())
+  clerkUserId String
+  assetId     String
+  asset       Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  collectieId String?
+  createdAt   DateTime @default(now())
+
+  @@unique([clerkUserId, assetId])
+  @@index([clerkUserId])
+  @@index([assetId])
 }
